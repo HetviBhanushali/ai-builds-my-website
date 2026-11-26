@@ -12,6 +12,14 @@ class Business extends Model
     // Columns we allow to be filled in bulk.
     protected $fillable = ['user_id', 'name', 'name_normalized', 'city'];
 
+    // Makes a "comparison version" of a name so we can spot duplicates.
+    // "Sharma Bakery!" and "sharma  bakery" both become "sharmabakery".
+    // \p{L} = any letter in any language, \p{N} = any number, so Hindi and Gujarati names work too.
+    public static function normalizeName(string $name): string
+    {
+        return preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower($name));
+    }
+
     // Many businesses belong to one user.
     public function user(): BelongsTo
     {

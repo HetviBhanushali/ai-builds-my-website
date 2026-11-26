@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SourceController;
 use Illuminate\Support\Facades\Route;
 
 // The home page just sends people to the dashboard.
@@ -14,12 +16,12 @@ Route::get('/', function () {
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])
-        ->middleware('throttle:10,1')   // max 10 attempts per minute
+        ->middleware('throttle:10,1')
         ->name('register.store');
 
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])
-        ->middleware('throttle:10,1')   // slows down password guessing
+        ->middleware('throttle:10,1')
         ->name('login.attempt');
 });
 
@@ -27,4 +29,21 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Create, show, edit, update and delete a business.
+    // We skip "index" because the dashboard already lists businesses.
+    // parameters(...) names the URL part {id} instead of {business}.
+    Route::resource('businesses', BusinessController::class)
+        ->except(['index'])
+        ->parameters(['businesses' => 'id']);
+
+    // Links and files that belong to a business.
+    Route::post('/businesses/{id}/links', [SourceController::class, 'storeLink'])
+        ->name('sources.links.store');
+    Route::post('/businesses/{id}/files', [SourceController::class, 'storeFiles'])
+        ->name('sources.files.store');
+    Route::get('/businesses/{id}/sources/{sourceId}/file', [SourceController::class, 'showFile'])
+        ->name('sources.file');
+    Route::delete('/businesses/{id}/sources/{sourceId}', [SourceController::class, 'destroy'])
+        ->name('sources.destroy');
 });
