@@ -104,35 +104,73 @@
 <h2 class="text-lg font-semibold mb-3">Links and files</h2>
 
 @forelse ($business->sources as $source)
-    <div class="bg-white rounded shadow p-4 mb-3 flex items-center justify-between gap-4">
-        <div class="min-w-0">
-            <p class="text-xs uppercase tracking-wide text-gray-500">
-                {{ \Illuminate\Support\Str::headline($source->type) }} · {{ $source->status }}
+    <div class="bg-white rounded shadow p-4 mb-3">
+
+        {{-- Top row: what it is, its status, and the buttons --}}
+        <div class="flex items-center justify-between gap-4">
+            <div class="min-w-0">
+                <p class="text-xs uppercase tracking-wide text-gray-500">
+                    {{ \Illuminate\Support\Str::headline($source->type) }} ·
+                    {{-- @class adds a colour class only when its condition is true --}}
+                    <span @class([
+                        'text-green-700' => $source->status === 'done',
+                        'text-red-700' => $source->status === 'failed',
+                        'text-yellow-700' => $source->status === 'pending',
+                    ])>{{ $source->status }}</span>
+                </p>
+
+                @if ($source->url)
+                    {{-- The URL was validated as http/https, and {{ }} escapes it. --}}
+                    <a href="{{ $source->url }}" target="_blank" rel="noopener noreferrer"
+                       class="text-blue-600 hover:underline break-all">{{ $source->url }}</a>
+                @else
+                    <a href="{{ route('sources.file', ['id' => $business->id, 'sourceId' => $source->id]) }}"
+                       class="text-blue-600 hover:underline break-all">{{ $source->original_name }}</a>
+                @endif
+            </div>
+
+            <div class="flex items-center gap-4">
+                @if ($source->type === 'image')
+                    <img src="{{ route('sources.file', ['id' => $business->id, 'sourceId' => $source->id]) }}"
+                         alt="Uploaded photo" class="h-16 w-16 object-cover rounded">
+                @endif
+
+                {{-- "Read again" only makes sense for uploaded documents, not photos or links --}}
+                @if ($source->file_path && $source->type !== 'image')
+                    <form method="POST" action="{{ route('sources.extract', ['id' => $business->id, 'sourceId' => $source->id]) }}">
+                        @csrf
+                        <button type="submit" class="text-sm text-blue-600 hover:underline">Read again</button>
+                    </form>
+                @endif
+
+                <form method="POST" action="{{ route('sources.destroy', ['id' => $business->id, 'sourceId' => $source->id]) }}"
+                      onsubmit="return confirm('Remove this item?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-sm text-red-600 hover:underline">Remove</button>
+                </form>
+            </div>
+        </div>
+
+        {{-- A message: why reading failed, or a note such as "text was shortened" --}}
+        @if ($source->error_message)
+            <p class="mt-2 text-sm {{ $source->status === 'failed' ? 'text-red-700' : 'text-gray-600' }}">
+                {{ $source->error_message }}
             </p>
+        @endif
 
-            @if ($source->url)
-                {{-- The URL was validated as http/https, and {{ }} escapes it. --}}
-                <a href="{{ $source->url }}" target="_blank" rel="noopener noreferrer"
-                   class="text-blue-600 hover:underline break-all">{{ $source->url }}</a>
-            @else
-                <a href="{{ route('sources.file', ['id' => $business->id, 'sourceId' => $source->id]) }}"
-                   class="text-blue-600 hover:underline break-all">{{ $source->original_name }}</a>
-            @endif
-        </div>
-
-        <div class="flex items-center gap-4">
-            @if ($source->type === 'image')
-                <img src="{{ route('sources.file', ['id' => $business->id, 'sourceId' => $source->id]) }}"
-                     alt="Uploaded photo" class="h-16 w-16 object-cover rounded">
-            @endif
-
-            <form method="POST" action="{{ route('sources.destroy', ['id' => $business->id, 'sourceId' => $source->id]) }}"
-                  onsubmit="return confirm('Remove this item?');">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="text-sm text-red-600 hover:underline">Remove</button>
-            </form>
-        </div>
+        {{-- The text we read. It is untrusted, so it is only displayed (escaped), never acted on. --}}
+        @if ($source->extracted_text)
+            <details class="mt-3">
+                <summary class="cursor-pointer text-sm text-gray-700">
+                    View extracted text ({{ number_format(mb_strlen($source->extracted_text)) }} characters)
+                </summary>
+                <pre class="mt-2 max-h-64 overflow-auto whitespace-pre-wrap rounded bg-gray-50 p-3 text-xs">{{ \Illuminate\Support\Str::limit($source->extracted_text, 3000) }}</pre>
+                <p class="mt-1 text-xs text-gray-500">
+                    Showing up to the first 3,000 characters. This is raw text from the file. We have not checked it yet.
+                </p>
+            </details>
+        @endif
     </div>
 @empty
     <div class="bg-white rounded shadow p-8 text-center text-gray-500">

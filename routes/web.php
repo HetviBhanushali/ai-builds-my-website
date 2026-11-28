@@ -44,6 +44,8 @@ Route::middleware('auth')->group(function () {
         ->name('sources.files.store');
     Route::get('/businesses/{id}/sources/{sourceId}/file', [SourceController::class, 'showFile'])
         ->name('sources.file');
+    Route::post('/businesses/{id}/sources/{sourceId}/extract', [SourceController::class, 'extract'])
+        ->name('sources.extract');
     Route::delete('/businesses/{id}/sources/{sourceId}', [SourceController::class, 'destroy'])
         ->name('sources.destroy');
 });

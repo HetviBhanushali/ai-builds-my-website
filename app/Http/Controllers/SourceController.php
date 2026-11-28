@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\TextExtractionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -34,8 +35,9 @@ class SourceController extends Controller
         return back()->with('status', 'Link added.');
     }
 
-    // Save one or more uploaded files.
-    public function storeFiles(Request $request, $id)
+    // Save one or more uploaded files, then read the text inside the documents.
+    // Laravel sees "TextExtractionService $textService" and creates that object for us.
+    public function storeFiles(Request $request, $id, TextExtractionService $textService)
     {
         $business = $request->user()->businesses()->findOrFail($id);
 
@@ -69,18 +71,38 @@ class SourceController extends Controller
             // It is NOT in public/, so visitors can't open it or run it.
             $path = $file->store("businesses/{$business->id}", 'local');
 
-            $business->sources()->create([
+            $source = $business->sources()->create([
                 'type' => $isImage ? 'image' : $validated['category'],
                 'file_path' => $path,
                 // The user's file name is only for display. We never use it as a path.
                 'original_name' => mb_substr($file->getClientOriginalName(), 0, 255),
                 'mime_type' => $mimeType,
-                // Images have no text to extract. Documents will be read in Phase 5.
+                // Images have no text to extract. Documents start as "pending" and are read below.
                 'status' => $isImage ? 'done' : 'pending',
             ]);
+
+            if (! $isImage) {
+                $textService->extractFromSource($source);
+            }
         }
 
-        return back()->with('status', count($validated['files']) . ' file(s) uploaded.');
+        return back()->with('status', count($validated['files']) . ' file(s) uploaded. Check the results below.');
+    }
+
+    // Try to read a document again (for example after a failure).
+    public function extract(Request $request, $id, $sourceId, TextExtractionService $textService)
+    {
+        $business = $request->user()->businesses()->findOrFail($id);
+        $source = $business->sources()->findOrFail($sourceId);
+
+        // Only uploaded documents can be read. Photos have no text, and links come in Phase 6.
+        if ($source->file_path === null || $source->type === 'image') {
+            abort(404);
+        }
+
+        $textService->extractFromSource($source);
+
+        return back()->with('status', 'We tried to read the file again. Check the result below.');
     }
 
     // Send a stored file back to its owner (images are shown, other files are downloaded).
