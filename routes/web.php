@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FactController;
 use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SourceController;
+use App\Http\Controllers\WebsiteController;
 use Illuminate\Support\Facades\Route;
 
 // The home page just sends people to the dashboard.
@@ -72,4 +73,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/businesses/{id}/facts/{factId}/confirm', [FactController::class, 'confirm'])->name('facts.confirm');
     Route::post('/businesses/{id}/facts/{factId}/reject', [FactController::class, 'reject'])->name('facts.reject');
     Route::delete('/businesses/{id}/facts/{factId}', [FactController::class, 'destroy'])->name('facts.destroy');
+
+    // Phase 9: generating the website content.
+    // Every generation uses the AI, so it is limited to a few per minute.
+    Route::get('/businesses/{id}/website', [WebsiteController::class, 'show'])->name('websites.show');
+    Route::post('/businesses/{id}/website/generate', [WebsiteController::class, 'generate'])
+        ->middleware('throttle:5,1')
+        ->name('websites.generate');
 });

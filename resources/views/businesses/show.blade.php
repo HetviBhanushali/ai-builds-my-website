@@ -3,7 +3,7 @@
 @section('title', $business->name)
 
 @section('content')
-{{-- Header: name, city, review facts, edit and delete --}}
+{{-- Header: name, city, review facts, website, edit and delete --}}
 <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
     <div>
         <h1 class="text-2xl font-bold">{{ $business->name }}</h1>
@@ -14,6 +14,11 @@
         <a href="{{ route('facts.index', $business->id) }}"
            class="bg-green-700 text-white rounded px-4 py-2 text-sm hover:bg-green-800">
             Review facts
+        </a>
+
+        <a href="{{ route('websites.show', $business->id) }}"
+           class="bg-blue-600 text-white rounded px-4 py-2 text-sm hover:bg-blue-700">
+            Website
         </a>
 
         <a href="{{ route('businesses.edit', $business->id) }}" class="text-sm text-blue-600 hover:underline">Edit</a>
@@ -134,6 +139,6 @@
     </div>
 </div>
 
-{{-- Everything added so far (moved into its own file) --}}
+{{-- Everything added so far (in its own file) --}}
 @include('businesses._sources')
 @endsection

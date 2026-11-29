@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Website extends Model
 {
@@ -17,6 +18,29 @@ class Website extends Model
             'content' => 'array',          // JSON text <-> PHP array
             'published_at' => 'datetime',
         ];
+    }
+
+    // Makes a URL-friendly name that no other website uses yet.
+    // "Sharma Bakery" -> "sharma-bakery", and if that is taken -> "sharma-bakery-2".
+    public static function makeUniqueSlug(string $name): string
+    {
+        // Str::slug turns text into lower-case words joined by hyphens.
+        // Names with no usable letters (for example only symbols) become "site".
+        $base = rtrim(mb_substr(Str::slug($name), 0, 60), '-');
+
+        if ($base === '') {
+            $base = 'site';
+        }
+
+        $slug = $base;
+        $counter = 2;
+
+        while (self::where('slug', $slug)->exists()) {
+            $slug = $base . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 
     public function business(): BelongsTo
