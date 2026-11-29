@@ -6,15 +6,17 @@ use App\Models\AiGenerationLog;
 use App\Models\Website;
 use App\Services\FactService;
 use App\Services\WebsiteBuilderService;
+use App\Services\WebsiteEditor;
 use Illuminate\Http\Request;
 
 class WebsiteController extends Controller
 {
-    // The website page: readiness check, generate button and the generated content.
-    public function show(Request $request, $id, FactService $facts, WebsiteBuilderService $builder)
+    // The website page: readiness check, generate button, editor and history.
+    public function show(Request $request, $id, FactService $facts, WebsiteBuilderService $builder, WebsiteEditor $editor)
     {
         // Only this user's businesses. Someone else's id gives a 404.
         $business = $request->user()->businesses()->findOrFail($id);
+        $website = $business->website;
 
         // Which kinds of fact have nothing confirmed? These parts will be left out.
         $missing = [];
@@ -25,11 +27,15 @@ class WebsiteController extends Controller
             }
         }
 
+        $hasContent = $website !== null && $website->content !== null;
+
         return view('websites.show', [
             'business' => $business,
-            'website' => $business->website,
+            'website' => $website,
             'problem' => $builder->readinessProblem($business),
             'missing' => $missing,
+            'stale' => $hasContent && $editor->factsAreStale($business, $website->content),
+            'revisions' => $hasContent ? $website->revisions()->with('user')->latest('id')->take(15)->get() : collect(),
             'logs' => AiGenerationLog::where('business_id', $business->id)->latest()->take(5)->get(),
         ]);
     }

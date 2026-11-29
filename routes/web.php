@@ -7,6 +7,7 @@ use App\Http\Controllers\FactController;
 use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\WebsiteController;
+use App\Http\Controllers\WebsiteEditController;
 use Illuminate\Support\Facades\Route;
 
 // The home page just sends people to the dashboard.
@@ -82,4 +83,15 @@ Route::middleware('auth')->group(function () {
         ->name('websites.generate');
     Route::get('/businesses/{id}/website/preview', [WebsiteController::class, 'preview'])
         ->name('websites.preview');
+
+    // Phase 11: editing, regenerating one section, refreshing facts and restoring versions.
+    Route::put('/businesses/{id}/website/sections/{section}', [WebsiteEditController::class, 'update'])
+        ->name('websites.sections.update');
+    Route::post('/businesses/{id}/website/sections/{section}/regenerate', [WebsiteEditController::class, 'regenerate'])
+        ->middleware('throttle:10,1')
+        ->name('websites.sections.regenerate');
+    Route::post('/businesses/{id}/website/refresh-facts', [WebsiteEditController::class, 'refreshFacts'])
+        ->name('websites.facts.refresh');
+    Route::post('/businesses/{id}/website/revisions/{revisionId}/restore', [WebsiteEditController::class, 'restore'])
+        ->name('websites.revisions.restore');
 });
