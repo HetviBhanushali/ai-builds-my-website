@@ -74,10 +74,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/businesses/{id}/facts/{factId}/reject', [FactController::class, 'reject'])->name('facts.reject');
     Route::delete('/businesses/{id}/facts/{factId}', [FactController::class, 'destroy'])->name('facts.destroy');
 
-    // Phase 9: generating the website content.
+    // Phase 9 and 10: generating the website content and previewing the draft.
     // Every generation uses the AI, so it is limited to a few per minute.
     Route::get('/businesses/{id}/website', [WebsiteController::class, 'show'])->name('websites.show');
     Route::post('/businesses/{id}/website/generate', [WebsiteController::class, 'generate'])
         ->middleware('throttle:5,1')
         ->name('websites.generate');
+    Route::get('/businesses/{id}/website/preview', [WebsiteController::class, 'preview'])
+        ->name('websites.preview');
 });

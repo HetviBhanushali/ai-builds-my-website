@@ -81,7 +81,7 @@
         @foreach ($data['confirmed'] as $fact)
             <div class="flex items-start justify-between gap-4 rounded border border-green-200 bg-green-50 p-3 mb-2">
                 <div class="min-w-0">
-                    <p class="break-words whitespace-pre-line">{{ $fact->value }}</p>
+                    <p class="wrap-break-word whitespace-pre-line">{{ $fact->value }}</p>
                     <p class="text-xs text-gray-500 mt-1">
                         Confirmed by you
                         @if ($fact->source)
@@ -104,7 +104,7 @@
             <div class="rounded border border-purple-200 bg-purple-50 p-3 mb-2">
                 <div class="flex items-start justify-between gap-4">
                     <div class="min-w-0">
-                        <p class="break-words whitespace-pre-line">{{ $fact->value }}</p>
+                        <p class="wrap-break-word whitespace-pre-line">{{ $fact->value }}</p>
                         <p class="text-xs text-gray-600 mt-1">
                             Found in:
                             @if ($fact->source)
@@ -115,7 +115,7 @@
                         </p>
                         @if ($fact->evidence)
                             {{-- This text came from outside, so it is only displayed (escaped). --}}
-                            <p class="text-xs text-gray-500 mt-1 break-words">Text around it: "{{ $fact->evidence }}"</p>
+                            <p class="text-xs text-gray-500 mt-1 wrap-break-word">Text around it: "{{ $fact->evidence }}"</p>
                         @endif
                     </div>
 

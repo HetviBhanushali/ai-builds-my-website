@@ -3,11 +3,20 @@
 @section('title', 'Website')
 
 @section('content')
-<div class="mb-6">
-    <a href="{{ route('businesses.show', $business->id) }}" class="text-sm text-blue-600 hover:underline">
-        ← Back to {{ $business->name }}
-    </a>
-    <h1 class="text-2xl font-bold mt-2">Website for {{ $business->name }}</h1>
+<div class="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div>
+        <a href="{{ route('businesses.show', $business->id) }}" class="text-sm text-blue-600 hover:underline">
+            ← Back to {{ $business->name }}
+        </a>
+        <h1 class="text-2xl font-bold mt-2">Website for {{ $business->name }}</h1>
+    </div>
+
+    @if ($website && $website->content)
+        <a href="{{ route('websites.preview', $business->id) }}" target="_blank" rel="noopener"
+           class="rounded bg-green-700 px-4 py-2 text-sm text-white hover:bg-green-800">
+            Preview website
+        </a>
+    @endif
 </div>
 
 @error('website')
@@ -106,7 +115,7 @@
         <p class="font-medium">{{ $c['gallery']['title'] }}</p>
         <p class="text-sm text-gray-500">
             <span class="rounded bg-green-100 text-green-800 px-2 py-0.5 text-xs">Your facts</span>
-            {{ count($c['gallery']['image_ids']) }} photo(s) you uploaded
+            {{ count($website->photoIds()) }} photo(s) you uploaded
         </p>
     </div>
 

@@ -43,6 +43,23 @@ class Website extends Model
         return $slug;
     }
 
+    // The ids of the photos that are listed in the content AND still exist for this business.
+    public function photoIds(): array
+    {
+        $listedIds = $this->content['gallery']['image_ids'] ?? [];
+
+        if ($listedIds === []) {
+            return [];
+        }
+
+        return Source::where('business_id', $this->business_id)
+            ->where('type', 'image')
+            ->whereIn('id', $listedIds)
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
+    }
+
     public function business(): BelongsTo
     {
         return $this->belongsTo(Business::class);

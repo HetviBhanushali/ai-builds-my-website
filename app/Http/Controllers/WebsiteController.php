@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AiGenerationLog;
+use App\Models\Website;
 use App\Services\FactService;
 use App\Services\WebsiteBuilderService;
 use Illuminate\Http\Request;
@@ -47,7 +48,7 @@ class WebsiteController extends Controller
 
         // One website per business. Create the (empty) draft the first time.
         $website = $business->website ?? $business->website()->create([
-            'slug' => \App\Models\Website::makeUniqueSlug($business->name),
+            'slug' => Website::makeUniqueSlug($business->name),
             'template' => 'classic',
             'status' => 'draft',
         ]);
@@ -60,5 +61,37 @@ class WebsiteController extends Controller
         }
 
         return back()->with('status', 'Website content generated. Please read it carefully below.');
+    }
+
+    // The private preview of the draft. Only the owner can open it.
+    public function preview(Request $request, $id)
+    {
+        $business = $request->user()->businesses()->findOrFail($id);
+        $website = $business->website;
+
+        if ($website === null || $website->content === null) {
+            return redirect()
+                ->route('websites.show', $business->id)
+                ->withErrors(['website' => 'Generate the website first, then you can preview it.']);
+        }
+
+        // Only photos that still exist. In the preview they are served by the owner-only route.
+        $images = [];
+
+        foreach ($website->photoIds() as $number => $sourceId) {
+            $images[] = [
+                'url' => route('sources.file', ['id' => $business->id, 'sourceId' => $sourceId]),
+                'alt' => 'Photo ' . ($number + 1) . ' of ' . $business->name,
+            ];
+        }
+
+        return response()
+            ->view('sites.classic', [
+                'content' => $website->content,
+                'images' => $images,
+                'isPreview' => true,
+                'backUrl' => route('websites.show', $business->id),
+            ])
+            ->header('Cache-Control', 'no-store, private');
     }
 }

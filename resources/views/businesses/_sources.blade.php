@@ -19,7 +19,7 @@
 
                 {{-- A title, for search results and Google listings --}}
                 @if ($source->original_name && $source->file_path === null)
-                    <p class="font-medium break-words">{{ $source->original_name }}</p>
+                    <p class="font-medium wrap-break-word">{{ $source->original_name }}</p>
                 @endif
 
                 @if ($source->url)
