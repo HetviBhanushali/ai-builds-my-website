@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FactController;
 use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SourceController;
 use Illuminate\Support\Facades\Route;
@@ -63,4 +64,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/businesses/{id}/research/places', [ResearchController::class, 'searchPlaces'])
         ->middleware('throttle:6,1')
         ->name('research.places');
+
+    // Phase 7: reviewing and confirming facts.
+    Route::get('/businesses/{id}/facts', [FactController::class, 'index'])->name('facts.index');
+    Route::post('/businesses/{id}/facts', [FactController::class, 'store'])->name('facts.store');
+    Route::post('/businesses/{id}/facts/extract', [FactController::class, 'extract'])->name('facts.extract');
+    Route::post('/businesses/{id}/facts/{factId}/confirm', [FactController::class, 'confirm'])->name('facts.confirm');
+    Route::post('/businesses/{id}/facts/{factId}/reject', [FactController::class, 'reject'])->name('facts.reject');
+    Route::delete('/businesses/{id}/facts/{factId}', [FactController::class, 'destroy'])->name('facts.destroy');
 });
