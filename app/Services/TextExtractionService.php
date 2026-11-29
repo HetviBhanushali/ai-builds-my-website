@@ -9,8 +9,8 @@ use Smalot\PdfParser\Parser;
 
 class TextExtractionService
 {
-    // The most text we keep per file. Longer text is cut off (and we tell the user).
-    private const MAX_CHARACTERS = 100000;
+    // The most text we keep per source. Longer text is cut off (and we tell the user).
+    public const MAX_CHARACTERS = 100000;
 
     // Reads one uploaded file and saves the result on its Source row.
     public function extractFromSource(Source $source): void
@@ -25,7 +25,7 @@ class TextExtractionService
                 $rawText = $this->readTextFile($fullPath);
             }
 
-            $text = $this->cleanText($rawText);
+            $text = self::cleanText($rawText);
         } catch (\Throwable $error) {
             // Technical details go to the log file. The user sees a simple message.
             Log::warning('Text extraction failed', [
@@ -68,6 +68,27 @@ class TextExtractionService
         ]);
     }
 
+    // Makes text safe to store in MySQL and easier to read.
+    // "static" means we can call it without creating an object:
+    // TextExtractionService::cleanText($text)
+    public static function cleanText(string $text): string
+    {
+        // Replace any invalid UTF-8 bytes. MySQL refuses to save broken text.
+        $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
+
+        // Remove control characters (like NUL bytes), but keep new lines and tabs.
+        $text = preg_replace('/[^\P{Cc}\n\t]/u', '', $text);
+
+        // Turn runs of spaces and tabs into one space, and trim each line.
+        $text = preg_replace('/[ \t]+/', ' ', $text);
+        $text = preg_replace('/ ?\n ?/', "\n", $text);
+
+        // Turn 3 or more empty lines into just one empty line.
+        $text = preg_replace("/\n{3,}/", "\n\n", $text);
+
+        return trim($text);
+    }
+
     // Reads all the text out of a PDF.
     private function readPdf(string $fullPath): string
     {
@@ -94,20 +115,5 @@ class TextExtractionService
 
         // Remove the invisible "BOM" marker that some editors put at the start of a file.
         return preg_replace('/^\xEF\xBB\xBF/', '', $raw);
-    }
-
-    // Makes text safe to store in MySQL and easier to read.
-    private function cleanText(string $text): string
-    {
-        // Replace any invalid UTF-8 bytes. MySQL refuses to save broken text.
-        $text = mb_convert_encoding($text, 'UTF-8', 'UTF-8');
-
-        // Remove control characters (like NUL bytes), but keep new lines and tabs.
-        $text = preg_replace('/[^\P{Cc}\n\t]/u', '', $text);
-
-        // Turn 3 or more empty lines into just one empty line.
-        $text = preg_replace("/\n{3,}/", "\n\n", $text);
-
-        return trim($text);
     }
 }

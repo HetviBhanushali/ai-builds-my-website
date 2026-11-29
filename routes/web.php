@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SourceController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,4 +49,18 @@ Route::middleware('auth')->group(function () {
         ->name('sources.extract');
     Route::delete('/businesses/{id}/sources/{sourceId}', [SourceController::class, 'destroy'])
         ->name('sources.destroy');
+
+    // Phase 6: reading links and researching online.
+    // Searches can cost money, so they are limited to a few per minute.
+    Route::post('/businesses/{id}/sources/{sourceId}/read', [ResearchController::class, 'readLink'])
+        ->middleware('throttle:20,1')
+        ->name('sources.read');
+    Route::post('/businesses/{id}/sources/{sourceId}/confirm', [ResearchController::class, 'confirmPlace'])
+        ->name('sources.confirm');
+    Route::post('/businesses/{id}/research/web', [ResearchController::class, 'searchWeb'])
+        ->middleware('throttle:6,1')
+        ->name('research.web');
+    Route::post('/businesses/{id}/research/places', [ResearchController::class, 'searchPlaces'])
+        ->middleware('throttle:6,1')
+        ->name('research.places');
 });
