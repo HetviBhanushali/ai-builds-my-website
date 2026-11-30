@@ -41,10 +41,20 @@
     </div>
 
     @if ($website && $website->content)
-        <a href="{{ route('websites.preview', $business->id) }}" target="_blank" rel="noopener"
-           class="rounded bg-green-700 px-4 py-2 text-sm text-white hover:bg-green-800">
-            Preview website
-        </a>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('websites.preview', $business->id) }}" target="_blank" rel="noopener"
+               class="rounded bg-green-700 px-4 py-2 text-sm text-white hover:bg-green-800">
+                Preview website
+            </a>
+
+            <a href="{{ route('websites.publish.show', $business->id) }}"
+               class="rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
+                Publish
+                @if ($website->status === 'published')
+                    <span class="ml-1 rounded bg-white px-2 py-0.5 text-xs text-blue-700">Live</span>
+                @endif
+            </a>
+        </div>
     @endif
 </div>
 
@@ -109,7 +119,7 @@
     @php($c = $website->content)
 
     <div class="mb-3 text-sm text-gray-600">
-        Public address (later): <code class="bg-gray-100 rounded px-1">{{ $website->slug }}</code>
+        Public address: <code class="bg-gray-100 rounded px-1">{{ $website->slug }}</code>
         · Status: {{ $website->status }}
     </div>
 
@@ -117,6 +127,7 @@
         Edit the text of any section and save it, or ask the AI to rewrite just that one section.
         The other sections are never changed. Facts (phone, email, address, hours, services and photos)
         come from the <a href="{{ route('facts.index', $business->id) }}" class="text-blue-600 hover:underline">Review facts</a> page.
+        Changes stay in your draft until you publish them.
     </p>
 
     {{-- Header: only the business name --}}

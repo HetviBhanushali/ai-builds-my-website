@@ -9,13 +9,17 @@ use Illuminate\Support\Str;
 
 class Website extends Model
 {
-    protected $fillable = ['business_id', 'slug', 'template', 'status', 'content', 'published_at'];
+    protected $fillable = [
+        'business_id', 'slug', 'template', 'status',
+        'content', 'published_content', 'published_at',
+    ];
 
     // "Casting" converts a column automatically between database and PHP types.
     protected function casts(): array
     {
         return [
-            'content' => 'array',          // JSON text <-> PHP array
+            'content' => 'array',              // the draft: JSON text <-> PHP array
+            'published_content' => 'array',    // the live copy
             'published_at' => 'datetime',
         ];
     }
@@ -44,9 +48,12 @@ class Website extends Model
     }
 
     // The ids of the photos that are listed in the content AND still exist for this business.
-    public function photoIds(): array
+    // Pass the live content to check the published site. Without it, the draft is checked.
+    public function photoIds(?array $content = null): array
     {
-        $listedIds = $this->content['gallery']['image_ids'] ?? [];
+        $content = $content ?? $this->content;
+
+        $listedIds = $content['gallery']['image_ids'] ?? [];
 
         if ($listedIds === []) {
             return [];

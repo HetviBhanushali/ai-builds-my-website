@@ -4,6 +4,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BusinessController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FactController;
+use App\Http\Controllers\PublicSiteController;
+use App\Http\Controllers\PublishController;
 use App\Http\Controllers\ResearchController;
 use App\Http\Controllers\SourceController;
 use App\Http\Controllers\WebsiteController;
@@ -15,6 +17,19 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return redirect()->route('dashboard');
 });
+
+// PUBLIC pages (no login). Anyone can open a PUBLISHED website.
+// The "where" lines reject odd-looking addresses before our code runs,
+// and "throttle" limits how fast one visitor can load pages.
+Route::get('/sites/{slug}', [PublicSiteController::class, 'show'])
+    ->where('slug', '[a-z0-9-]+')
+    ->middleware('throttle:120,1')
+    ->name('sites.show');
+Route::get('/sites/{slug}/photos/{sourceId}', [PublicSiteController::class, 'photo'])
+    ->where('slug', '[a-z0-9-]+')
+    ->whereNumber('sourceId')
+    ->middleware('throttle:300,1')
+    ->name('sites.photo');
 
 // Pages for people who are NOT logged in.
 Route::middleware('guest')->group(function () {
@@ -94,4 +109,14 @@ Route::middleware('auth')->group(function () {
         ->name('websites.facts.refresh');
     Route::post('/businesses/{id}/website/revisions/{revisionId}/restore', [WebsiteEditController::class, 'restore'])
         ->name('websites.revisions.restore');
+
+    // Phase 12: publishing.
+    Route::get('/businesses/{id}/website/publish', [PublishController::class, 'show'])
+        ->name('websites.publish.show');
+    Route::post('/businesses/{id}/website/publish', [PublishController::class, 'publish'])
+        ->name('websites.publish');
+    Route::post('/businesses/{id}/website/unpublish', [PublishController::class, 'unpublish'])
+        ->name('websites.unpublish');
+    Route::put('/businesses/{id}/website/slug', [PublishController::class, 'updateSlug'])
+        ->name('websites.slug');
 });
