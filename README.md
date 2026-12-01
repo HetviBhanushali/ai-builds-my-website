@@ -42,19 +42,6 @@ A business owner enters what they know (name, city, links, PDFs, price lists, ph
 - Publishing is blocked while facts conflict or are out of date, and needs the owner to confirm they have read the site
 - Unpublish at any time
 
-## Screenshots
-
-Add your screenshots to `docs/screenshots/` and replace the TODO lines below.
-
-| # | What to show | File |
-|---|---|---|
-| 1 | Dashboard with businesses | TODO: `docs/screenshots/01-dashboard.png` |
-| 2 | A business with links, uploaded files and extracted text | TODO: `docs/screenshots/02-sources.png` |
-| 3 | Review facts page with a conflict ("Sources disagree") | TODO: `docs/screenshots/03-conflict.png` |
-| 4 | Website editor with AI-written and "Your facts" labels | TODO: `docs/screenshots/04-editor.png` |
-| 5 | Draft preview with the yellow preview bar | TODO: `docs/screenshots/05-preview.png` |
-| 6 | Publish page with the checklist | TODO: `docs/screenshots/06-publish.png` |
-| 7 | A published public website (desktop and phone width) | TODO: `docs/screenshots/07-public-site.png` |
 
 ## Tech stack
 
